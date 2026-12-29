@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
     ArrowRight,
-    Droplets,
     HeartHandshake,
     Hospital,
     Users,
@@ -12,6 +11,10 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FloatingBloodCells } from "@/components/animations/FloatingBloodCells";
+import { AnimatedBloodDrop } from "@/components/animations/AnimatedBloodDrop";
+import { HeartbeatLine } from "@/components/animations/HeartbeatLine";
+import { DonationPulseButton } from "@/components/animations/DonationPulseButton";
 import axios from "axios";
 import { useEffect, useState } from "react";
 
@@ -44,12 +47,12 @@ export default function Hero() {
         getMe();
     }, [])
     return (
-        <section className="relative overflow-hidden">
+        <section className="relative isolate overflow-hidden">
             {/* Background */}
+            <div className="pointer-events-none absolute inset-0 z-0 bg-linear-to-b from-primary/5 via-background to-background" />
+            <FloatingBloodCells className="z-1" />
 
-            <div className="absolute inset-0 -z-10 bg-linear-to-b from-primary/5 via-background to-background" />
-
-            <div className="container mx-auto px-4 py-10 lg:py-15">
+            <div className="container relative z-10 mx-auto px-4 py-10 lg:py-15">
 
                 <div className="grid items-center gap-16 lg:grid-cols-2">
 
@@ -96,16 +99,13 @@ export default function Hero() {
                             user?.role === 'donor' ? (
                                 <div className="flex flex-col gap-4 sm:flex-row">
 
-                                    <Button
-                                        size="lg"
-                                        className="group"
-                                    >
-                                        <Link href="#" className="flex items-center">
+                                    <DonationPulseButton size="lg">
+                                        <Link href="/find-blood" className="flex items-center">
                                             Donate Blood
 
                                             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                                         </Link>
-                                    </Button>
+                                    </DonationPulseButton>
 
                                     <Button
                                         variant="outline"
@@ -121,16 +121,13 @@ export default function Hero() {
                             ) : user?.role === 'hospital' ? (
                                 <div className="flex flex-col gap-4 sm:flex-row">
 
-                                    <Button
-                                        size="lg"
-                                        className="group"
-                                    >
-                                        <Link href="#" className="flex items-center">
+                                    <DonationPulseButton size="lg">
+                                        <Link href="/hospital/dashboard/patients" className="flex items-center">
                                             Request Blood
 
                                             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                                         </Link>
-                                    </Button>
+                                    </DonationPulseButton>
 
                                     <Button
                                         variant="outline"
@@ -145,16 +142,13 @@ export default function Hero() {
                             ) : (
                                 <div className="flex flex-col gap-4 sm:flex-row">
 
-                                    <Button
-                                        size="lg"
-                                        className="group"
-                                    >
-                                        <Link href="#" className="flex items-center">
-                                            Donate blood
+                                    <DonationPulseButton size="lg">
+                                        <Link href="/auth/signup" className="flex items-center">
+                                            Donate Blood
 
                                             <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                                         </Link>
-                                    </Button>
+                                    </DonationPulseButton>
 
                                     <Button
                                         variant="outline"
@@ -171,42 +165,6 @@ export default function Hero() {
                         }
 
 
-
-                        {/* Stats */}
-
-                        <div className="flex flex-col justify-center items-center gap-8 pt-6 md:flex-row">
-
-                            <div className="flex flex-col items-center">
-                                <h3 className="text-3xl font-bold text-primary">
-                                    1000+
-                                </h3>
-
-                                <p className="text-sm text-muted-foreground">
-                                    Registered Donors
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col items-center">
-                                <h3 className="text-3xl font-bold text-primary">
-                                    150+
-                                </h3>
-
-                                <p className="text-sm text-muted-foreground">
-                                    Hospitals
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col items-center">
-                                <h3 className="text-3xl font-bold text-primary">
-                                    24×7
-                                </h3>
-
-                                <p className="text-sm text-muted-foreground">
-                                    Emergency Support
-                                </p>
-                            </div>
-
-                        </div>
 
                     </motion.div>
 
@@ -293,7 +251,7 @@ export default function Hero() {
 
                                     <div className="flex items-center gap-4">
 
-                                        <Droplets className="h-8 w-8" />
+                                        <AnimatedBloodDrop size="sm" className="rounded-full bg-white/15 p-1" />
 
                                         <div>
 
@@ -320,6 +278,8 @@ export default function Hero() {
                 </div>
 
             </div>
+
+            <HeartbeatLine className="opacity-70" height={36} />
         </section>
     );
 }

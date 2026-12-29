@@ -12,9 +12,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSession } from "@/providers/session-provider";
 
 export default function LoginPage() {
     const router = useRouter();
+    const { refreshSession } = useSession();
 
     const [showPassword, setShowPassword] = React.useState(false);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -50,6 +52,7 @@ export default function LoginPage() {
                 }
             );
 
+            await refreshSession();
             toast.success(res.data.message || "Login successful!");
 
             router.push("/");

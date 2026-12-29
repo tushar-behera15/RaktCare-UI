@@ -49,6 +49,8 @@
 }
 
 :root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -124,5 +126,121 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@keyframes rakt-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--cell-rot, 0deg));
+  }
+  33% {
+    transform: translate3d(var(--cell-dx, 10px), var(--cell-dy, -16px), 0) rotate(calc(var(--cell-rot, 0deg) + 8deg));
+  }
+  66% {
+    transform: translate3d(calc(var(--cell-dx, 10px) * -0.6), calc(var(--cell-dy, -16px) * 0.5), 0) rotate(calc(var(--cell-rot, 0deg) - 6deg));
+  }
+}
+
+@keyframes rakt-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.08);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rakt-wave {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rakt-ecg-draw {
+  0% {
+    stroke-dashoffset: 600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rakt-ecg-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes rakt-flow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rakt-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-rakt-float {
+  animation: rakt-float var(--cell-dur, 12s) ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-rakt-heartbeat {
+  animation: rakt-heartbeat 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-rakt-wave {
+  animation: rakt-wave 4.5s linear infinite;
+  will-change: transform;
+}
+
+.animate-rakt-ecg {
+  stroke-dasharray: 160 440;
+  animation: rakt-ecg-draw 3.8s linear infinite;
+}
+
+.animate-rakt-flow {
+  stroke-dasharray: 12 12;
+  animation: rakt-flow 6s linear infinite;
+}
+
+.animate-rakt-gradient {
+  background-size: 200% 200%;
+  animation: rakt-gradient-shift 5s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rakt-float,
+  .animate-rakt-heartbeat,
+  .animate-rakt-wave,
+  .animate-rakt-ecg,
+  .animate-rakt-flow,
+  .animate-rakt-gradient {
+    animation: none !important;
   }
 }

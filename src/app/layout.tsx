@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "./(dashboards)/donor/_components/dashboard-stuffs/theme-provider";
+import { SessionProvider } from "@/providers/session-provider";
 
 const geistHeading = Geist({ subsets: ['latin'], variable: '--font-heading' });
 
@@ -38,8 +39,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Toaster position="top-center" richColors />
-          {children}
+          <SessionProvider>
+            <Toaster position="top-center" richColors />
+            {children}
+          </SessionProvider>
         </ThemeProvider>
 
       </body>
