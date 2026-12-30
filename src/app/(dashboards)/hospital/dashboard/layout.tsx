@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { ReactNode } from "react"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/app/(dashboards)/hospital/_components/dashboard-stuffs/app-sidebar"
-import { SiteHeader } from "@/app/(dashboards)/hospital/_components/dashboard-stuffs/site-header"
-import { AuthProvider, useAuth } from "@/providers/auth-provider"
-import { Button } from "@/components/ui/button"
-import { AlertTriangleIcon } from "lucide-react"
+import { ReactNode } from "react";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/app/(dashboards)/hospital/_components/dashboard-stuffs/app-sidebar";
+import { SiteHeader } from "@/app/(dashboards)/hospital/_components/dashboard-stuffs/site-header";
+import { AuthProvider, useAuth } from "@/providers/auth-provider";
+import { Button } from "@/components/ui/button";
+import { AlertTriangleIcon } from "lucide-react";
 
 interface DashboardLayoutProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 function DashboardContent({ children }: { children: ReactNode }) {
@@ -23,13 +23,20 @@ function DashboardContent({ children }: { children: ReactNode }) {
             <AlertTriangleIcon size={32} />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight">Access Restricted</h1>
+            <h1 className="text-2xl font-bold tracking-tight">
+              Access Restricted
+            </h1>
             <p className="text-muted-foreground">
-              Your shop has been deactivated by an administrator. You currently do not have access to the dashboard.
+              Your hospital has been deactivated by an administrator. You
+              currently do not have access to the dashboard.
             </p>
           </div>
           <div className="pt-4">
-            <Button variant="outline" className="w-full" onClick={() => window.location.href = "/"}>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => (window.location.href = "/")}
+            >
               Return to Home
             </Button>
           </div>
@@ -53,21 +60,18 @@ function DashboardContent({ children }: { children: ReactNode }) {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">
-          {children}
-        </div>
+        <div className="flex flex-1 flex-col">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
-export default function HospitalDashboardLayout({ children }: DashboardLayoutProps) {
+export default function HospitalDashboardLayout({
+  children,
+}: DashboardLayoutProps) {
   return (
     <AuthProvider requiredRole="hospital">
-      <DashboardContent>
-        {children}
-      </DashboardContent>
+      <DashboardContent>{children}</DashboardContent>
     </AuthProvider>
-  )
+  );
 }
-

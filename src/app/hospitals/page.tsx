@@ -24,7 +24,7 @@ export default function HospitalsPage() {
 
     const fetchHospitals = useCallback(async () => {
         try {
-            const res = await axios.get(`${BASE_URL}/hospital`);
+            const res = await axios.get(`${BASE_URL}/hospital`, { withCredentials: true });
             setApiError(null);
             if (res.data?.success && Array.isArray(res.data.data)) {
                 setHospitals(res.data.data);

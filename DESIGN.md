@@ -51,10 +51,11 @@ src/
 │       │   ├── dashboard/                  # Donor routes (page, appointments, donation-history, profile, requests)
 │       │   └── _components/                # Donor sidebar, header, theme-provider, profile cards
 │       └── hospital/
-│           ├── dashboard/                  # Hospital routes (page, appointments/[id], blood-stock, patients/[id], profile)
-│           └── _components/                # Appointments, blood-stock, recipient, profile, dashboard-stuffs
+│           ├── dashboard/                  # Hospital routes (overview, blood-stock, blood-requests, blood-transfers, donation-requests, donors, appointments/[id], donation-records, camps, patients/[id], reports, notifications, profile, settings)
+│           └── _components/                # Appointments, blood-stock, recipient, profile, dashboard-stuffs (grouped sidebar, breadcrumbs, profile menu)
 ├── components/
 │   ├── ui/                                 # shadcn/ui primitives
+│   ├── shared/                             # Reusable dashboard primitives (PageHeader, StatCard, StatusBadge, BloodGroupBadge, UrgencyBadge, EmptyState, LoadingSkeleton, ConfirmDialog)
 │   ├── animations/                         # Reusable blood-themed SVG/CSS/Motion components (FloatingBloodCells, AnimatedBloodDrop, HeartbeatLine, BloodFlowBackground, AnimatedCounter, BloodAvailabilityIndicator, ScrollReveal, DonationPulseButton)
 │   ├── home/                               # Landing page sections (Navbar, Hero, Stats, Features, Faq, Footer, etc.)
 │   ├── forms/                              # Reusable form inputs (PasswordInput, DatePickerField, StepIndicator, etc.)
@@ -124,11 +125,14 @@ All models use Mongoose with `{ timestamps: true }` (except where noted).
 | Model (`Collection`) | Important Fields | Relationships & Constraints |
 | --- | --- | --- |
 | **UserModel** (`users`) | `fullName`, `email`, `phone`, `password`, `role` (`admin` \| `donor` \| `hospital` \| `recipient`), `bloodGroup`, `gender`, `dateOfBirth`, `address`, `city`, `state`, `pincode`, `profileImage`, `isAvailable`, `isVerified` | `email` (unique, lowercase), `phone` (unique) |
-| **DonorModel** (`donors`) | `userId`, `weight`, `hemoglobin`, `diseases` (`string[]`), `isAvailableForDonation`, `lastDonationDate`, `donationCount` (`min: 0`) | `userId` -> `users` (`unique: true`) |
+| **DonorModel** (`donors`) | `userId`, `weight`, `hemoglobin`, `diseases` (`string[]`), `isAvailableForDonation`, `consentToInvitations`, `medicalScreeningStatus` (`pending` \| `cleared` \| `deferred`), `lastDonationDate`, `donationCount` (`min: 0`) | `userId` -> `users` (`unique: true`) |
 | **HospitalModel** (`hospitals`) | `userId`, `hospitalName`, `registrationNumber`, `licenseNumber`, `address`, `city`, `state`, `pincode`, `emergencyContact`, `openingTime`, `closingTime`, `isVerified` | `userId` -> `users` (`unique`), `registrationNumber` (`unique`), `licenseNumber` (`unique`) |
 | **RecipientModel** (`recipients`) | `hospitalId`, `patientName`, `age`, `gender`, `contactNo`, `bloodGroup`, `unitNeeded`, `urgency` (`high` \| `medium` \| `low`), `diseases`, `status` (`pending` \| `completed`), `assignedDonorId` | `hospitalId` -> `hospitals` (required); `assignedDonorId` -> `donors` (nullable) |
-| **BloodStockModel** (`bloodstocks`) | `hospitalId`, `bloodGroup`, `availableUnits` (`min: 0`), `reservedUnits` (`min: 0`), `totalUnits` (`min: 0`), `lastUpdated` | `hospitalId` -> `hospitals`; **Compound unique index:** `{ hospitalId: 1, bloodGroup: 1 }` |
-| **AppointmentModel** (`appointments`) | `donorId`, `hospitalId`, `appointmentDate`, `status` (`pending` \| `approved` \| `rejected` \| `completed` \| `cancelled`), `remarks` | `donorId` -> `donors`; `hospitalId` -> `hospitals` |
+| **BloodStockModel** (`bloodstocks`) | `hospitalId`, `bloodGroup`, `component` (`Whole Blood` \| `PRBC` \| `FFP` \| `Platelets` \| `Cryoprecipitate`), `availableUnits` (`min: 0`), `reservedUnits` (`min: 0`), `totalUnits` (`min: 0`), `lastUpdated` | `hospitalId` -> `hospitals`; **Compound unique index:** `{ hospitalId: 1, bloodGroup: 1, component: 1 }` |
+| **AppointmentModel** (`appointments`) | `donorId`, `hospitalId`, `appointmentDate`, `status` (`pending` \| `approved` \| `rejected` \| `completed` \| `cancelled`), `screeningPassed`, `testedSafe`, `approvedForStock`, `remarks` | `donorId` -> `donors`; `hospitalId` -> `hospitals` |
+| **BloodTransferRequestModel** (`bloodtransferrequests`) | `requestingHospitalId`, `targetHospitalId`, `bloodGroup`, `component`, `unitsRequired`, `unitsFulfilled`, `urgency`, `reason`, `requiredDate`, `status` (`open` \| `partially_fulfilled` \| `fulfilled` \| `cancelled`), `offers` | `requestingHospitalId`, `targetHospitalId` -> `hospitals` |
+| **DonationCampaignModel** (`donationcampaigns`) | `hospitalId`, `title`, `bloodGroup`, `targetDonors`, `registeredDonors`, `urgency`, `location`, `scheduleDate`, `status` (`open` \| `closed` \| `completed`) | `hospitalId` -> `hospitals`; `registeredDonors` -> `donors[]` |
+| **DonorInvitationModel** (`donorinvitations`) | `hospitalId`, `donorId`, `bloodGroup`, `message`, `preferredDate`, `status` (`pending` \| `accepted` \| `declined` \| `completed`), `appointmentId` | `hospitalId` -> `hospitals`; `donorId` -> `donors`; `appointmentId` -> `appointments` |
 | **BloodRequestModel** (`bloodrequests`) | `hospitalId`, `recipientId`, `bloodGroup`, `unitsRequired` (`min: 1`), `urgency` (`low` \| `medium` \| `high` \| `critical`), `status` (`pending` \| `approved` \| `rejected` \| `completed`), `reason`, `requiredDate`, `remarks` | `hospitalId` -> `hospitals`; `recipientId` -> `recipients` |
 | **OtpModel** (`otps`) | `email`, `user`, `otpHash` | `user` -> `users` (deleted after `verifyOtp`) |
 | **SessionModel** (`sessions`) | `userId`, `refreshTokenHash`, `ip`, `userAgent`, `revoked` | `userId` -> `users` *(Defined in model, currently unused/commented out in `authController.ts`)* |
@@ -250,7 +254,6 @@ Base URL: `http://localhost:5000`
 - **Security:** Hardcoded MongoDB credentials in `../raktcare-server/src/models/db.ts`; `jwt.decode` used instead of `jwt.verify` in `getMe`, `createDonorProfile`, `createHospitalProfile`, `createRecipient`, `getAllRecipient`; several mutating hospital/recipient/blood-request endpoints lack `isAuthenticated` and role checks.
 - **Frontend Auth Bug:** `AuthProvider` reads `data.user?.id`, whereas `/auth/me` returns `data.user?.userId`.
 - **Hardcoded URLs:** `BASE_URL` in `src/lib/api.ts` and multiple `axios` calls hardcode `http://localhost:5000`.
-- **Route Ordering:** In `donor.route.ts`, `GET /donor/:id` is registered before `GET /donor/appointments`, which can shadow `/donor/appointments` if matched first.
 
 ### Recommendations
 1. Move MongoDB connection string to `process.env.MONGO_URL` and rotate exposed credentials.

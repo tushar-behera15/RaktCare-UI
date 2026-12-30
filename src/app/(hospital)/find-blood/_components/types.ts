@@ -19,6 +19,7 @@ export interface BloodStockItem {
     _id: string;
     hospitalId: HospitalData | string;
     bloodGroup: string;
+    component?: string;
     availableUnits: number;
     reservedUnits: number;
     totalUnits: number;
@@ -31,6 +32,7 @@ export interface GroupedHospitalStock {
     stocks: BloodStockItem[];
     totalAvailableUnits: number;
     totalManagedUnits: number;
+    latestUpdatedAt?: string;
 }
 
 export interface BloodRequest {
@@ -54,3 +56,4 @@ export interface BloodRequest {
 
 export const BLOOD_GROUPS = ["ALL", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 export const BLOOD_GROUP_ORDER = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+export const BLOOD_COMPONENTS = ["ALL", "Whole Blood", "PRBC", "FFP", "Platelets", "Cryoprecipitate"] as const;

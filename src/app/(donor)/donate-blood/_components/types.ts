@@ -12,6 +12,7 @@ export interface DonorProfileData {
     diseases?: string[];
     donationCount?: number;
     isAvailableForDonation?: boolean;
+    medicalScreeningStatus?: "pending" | "cleared" | "deferred";
     lastDonationDate?: string | null;
 }
 
@@ -55,5 +56,40 @@ export interface DonorAppointmentItem {
     };
     appointmentDate: string;
     status: "pending" | "approved" | "rejected" | "completed" | "cancelled";
+    screeningPassed?: boolean;
+    testedSafe?: boolean;
     remarks?: string;
+}
+
+export interface DonorInvitationItem {
+    _id: string;
+    bloodGroup: string;
+    message: string;
+    preferredDate?: string;
+    status: "pending" | "accepted" | "declined" | "completed";
+    hospitalId?: {
+        _id: string;
+        hospitalName?: string;
+        city?: string;
+        state?: string;
+        address?: string;
+        isVerified?: boolean;
+    };
+}
+
+export interface OpenDonationCampaign {
+    _id: string;
+    title: string;
+    bloodGroup: string;
+    targetDonors: number;
+    registeredDonors: string[];
+    urgency: string;
+    location: string;
+    scheduleDate: string;
+    description?: string;
+    hospitalId?: {
+        _id: string;
+        hospitalName?: string;
+        city?: string;
+    };
 }

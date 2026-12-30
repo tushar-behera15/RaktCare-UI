@@ -18,6 +18,10 @@ import {
     CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { FloatingBloodCells } from "@/components/animations/FloatingBloodCells";
+import { HeartbeatLine } from "@/components/animations/HeartbeatLine";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
+import { DonationPulseButton } from "@/components/animations/DonationPulseButton";
 
 export default function ContactPage() {
     const [formData, setFormData] = useState({
@@ -54,8 +58,9 @@ export default function ContactPage() {
 
             <main className="flex-1">
                 {/* Header Banner */}
-                <section className="relative overflow-hidden border-b bg-muted/30 py-12 md:py-16">
-                    <div className="container mx-auto px-4 text-center max-w-3xl space-y-4">
+                <section className="relative isolate overflow-hidden border-b bg-muted/30 py-12 md:py-16">
+                    <FloatingBloodCells className="z-1" />
+                    <div className="container relative z-10 mx-auto px-4 text-center max-w-3xl space-y-4">
                         <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
                             Get In Touch
                         </Badge>
@@ -66,13 +71,14 @@ export default function ContactPage() {
                             Have questions about blood donation, hospital registration, or emergency support? Reach out to our dedicated team anytime.
                         </p>
                     </div>
+                    <HeartbeatLine className="relative z-10 mt-8 opacity-70" height={32} />
                 </section>
 
                 {/* Emergency Contact Bar */}
                 <section className="bg-primary/5 border-b py-4">
                     <div className="container mx-auto px-4 max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0 animate-rakt-heartbeat">
                                 <AlertCircle className="h-5 w-5" />
                             </div>
                             <div>
@@ -80,7 +86,7 @@ export default function ContactPage() {
                                 <p className="text-sm font-semibold text-foreground">Immediate 24/7 Helpline: <span className="text-primary font-bold">1800-123-4567</span></p>
                             </div>
                         </div>
-                        <Button size="sm" className="bg-primary hover:bg-primary/90">
+                        <Button size="sm" onClick={() => (window.location.href = "tel:18001234567")} className="bg-primary hover:bg-primary/90">
                             Call Emergency Support
                         </Button>
                     </div>
@@ -92,64 +98,75 @@ export default function ContactPage() {
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
                             {/* Contact Details & Info (5 cols) */}
                             <div className="lg:col-span-5 space-y-8">
-                                <div className="space-y-3">
-                                    <h2 className="text-2xl font-bold tracking-tight">Contact Information</h2>
-                                    <p className="text-sm text-muted-foreground leading-relaxed">
-                                        Feel free to contact us through any of the channels below or fill out the form and we will respond promptly.
-                                    </p>
-                                </div>
+                                <ScrollReveal delay={0.05}>
+                                    <div className="space-y-3">
+                                        <h2 className="text-2xl font-bold tracking-tight">Contact Information</h2>
+                                        <p className="text-sm text-muted-foreground leading-relaxed">
+                                            Feel free to contact us through any of the channels below or fill out the form and we will respond promptly.
+                                        </p>
+                                    </div>
+                                </ScrollReveal>
 
                                 <div className="space-y-6">
-                                    <div className="flex items-start gap-4 p-4 rounded-xl border bg-card">
-                                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                                            <Phone className="h-5 w-5" />
+                                    <ScrollReveal delay={0.08}>
+                                        <div className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-300">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                                                <Phone className="h-5 w-5" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <h4 className="text-sm font-bold">Phone Numbers</h4>
+                                                <p className="text-xs text-muted-foreground">Support: +91 (800) 123-4567</p>
+                                                <p className="text-xs text-muted-foreground">Toll-Free Helpline: 1800-123-4567</p>
+                                            </div>
                                         </div>
-                                        <div className="space-y-1">
-                                            <h4 className="text-sm font-bold">Phone Numbers</h4>
-                                            <p className="text-xs text-muted-foreground">Support: +91 (800) 123-4567</p>
-                                            <p className="text-xs text-muted-foreground">Toll-Free Helpline: 1800-123-4567</p>
-                                        </div>
-                                    </div>
+                                    </ScrollReveal>
 
-                                    <div className="flex items-start gap-4 p-4 rounded-xl border bg-card">
-                                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                                            <Mail className="h-5 w-5" />
+                                    <ScrollReveal delay={0.12}>
+                                        <div className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-300">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                                                <Mail className="h-5 w-5" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <h4 className="text-sm font-bold">Email Addresses</h4>
+                                                <p className="text-xs text-muted-foreground">General Enquiries: info@raktcare.org</p>
+                                                <p className="text-xs text-muted-foreground">Support: support@raktcare.org</p>
+                                            </div>
                                         </div>
-                                        <div className="space-y-1">
-                                            <h4 className="text-sm font-bold">Email Addresses</h4>
-                                            <p className="text-xs text-muted-foreground">General Enquiries: info@raktcare.org</p>
-                                            <p className="text-xs text-muted-foreground">Support: support@raktcare.org</p>
-                                        </div>
-                                    </div>
+                                    </ScrollReveal>
 
-                                    <div className="flex items-start gap-4 p-4 rounded-xl border bg-card">
-                                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                                            <MapPin className="h-5 w-5" />
+                                    <ScrollReveal delay={0.16}>
+                                        <div className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-300">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                                                <MapPin className="h-5 w-5" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <h4 className="text-sm font-bold">Headquarters</h4>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Healthcare Technology Hub, Building 4B, Digital Park, Cyber City, India
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div className="space-y-1">
-                                            <h4 className="text-sm font-bold">Headquarters</h4>
-                                            <p className="text-xs text-muted-foreground">
-                                                Healthcare Technology Hub, Building 4B, Digital Park, Cyber City, India
-                                            </p>
-                                        </div>
-                                    </div>
+                                    </ScrollReveal>
 
-                                    <div className="flex items-start gap-4 p-4 rounded-xl border bg-card">
-                                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                                            <Clock className="h-5 w-5" />
+                                    <ScrollReveal delay={0.2}>
+                                        <div className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-300">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                                                <Clock className="h-5 w-5" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <h4 className="text-sm font-bold">Operating Hours</h4>
+                                                <p className="text-xs text-muted-foreground">Emergency Operations: 24/7 / 365 Days</p>
+                                                <p className="text-xs text-muted-foreground">Office Desk: Mon - Sat (9:00 AM - 6:00 PM)</p>
+                                            </div>
                                         </div>
-                                        <div className="space-y-1">
-                                            <h4 className="text-sm font-bold">Operating Hours</h4>
-                                            <p className="text-xs text-muted-foreground">Emergency Operations: 24/7 / 365 Days</p>
-                                            <p className="text-xs text-muted-foreground">Office Desk: Mon - Sat (9:00 AM - 6:00 PM)</p>
-                                        </div>
-                                    </div>
+                                    </ScrollReveal>
                                 </div>
                             </div>
 
                             {/* Contact Form (7 cols) */}
                             <div className="lg:col-span-7">
-                                <div className="p-6 md:p-8 rounded-2xl border bg-card shadow-xs space-y-6">
+                                <ScrollReveal delay={0.1}>
+                                    <div className="p-6 md:p-8 rounded-2xl border bg-card shadow-xs space-y-6">
                                     <div className="space-y-1.5">
                                         <h3 className="text-xl font-bold">Send Us a Message</h3>
                                         <p className="text-xs text-muted-foreground">
@@ -245,7 +262,7 @@ export default function ContactPage() {
                                                 />
                                             </div>
 
-                                            <Button
+                                            <DonationPulseButton
                                                 type="submit"
                                                 disabled={isSubmitting}
                                                 className="w-full gap-2"
@@ -257,10 +274,11 @@ export default function ContactPage() {
                                                         <Send className="h-4 w-4" /> Send Message
                                                     </>
                                                 )}
-                                            </Button>
+                                            </DonationPulseButton>
                                         </form>
                                     )}
-                                </div>
+                                    </div>
+                                </ScrollReveal>
                             </div>
                         </div>
                     </div>

@@ -1,14 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-'use client'
+"use client";
+
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import { toast } from "sonner";
+import { LoadingSkeleton } from "@/components/shared/EmptyState";
+import { BASE_URL } from "@/lib/api";
 import HospitalOverview from "../../_components/profile/HospitalOverview";
 import ProfileHeader from "../../_components/profile/ProfileHeader";
-import axios from "axios"
-import { toast } from "sonner";
 import HospitalInfoCard from "../../_components/profile/HospitalInfoCard";
 import AddressCard from "../../_components/profile/AdressCard";
 import WorkingHoursCard from "../../_components/profile/WorkingHoursCard";
 import AccountInfoCard from "../../_components/profile/AccountInfoCard";
+
 interface User {
     userId: string;
     email: string;
@@ -29,68 +33,55 @@ interface Hospital {
     closingTime: string;
     isVerified: boolean;
 }
+
 export default function ProfilePage() {
+    const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [hospital, setHospital] = useState<Hospital | null>(null);
-
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const getMe = async () => {
             try {
-                const res = await axios.get(
-                    "http://localhost:5000/auth/me",
-                    {
-                        withCredentials: true,
-                    }
-                );
-
+                const res = await axios.get(`${BASE_URL}/auth/me`, {
+                    withCredentials: true,
+                });
                 setUser(res.data.user);
                 setHospital(res.data.hospital);
-            } catch (error: any) {
-                toast.error(
-                    error.response?.data?.message ||
-                    "Failed to load profile."
-                );
+            } catch (err) {
+                const msg = axios.isAxiosError(err) ? err.response?.data?.message : undefined;
+                toast.error(msg || "Failed to load profile.");
             } finally {
                 setLoading(false);
             }
         };
-        getMe();
-    }, [])
+        void getMe();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="p-4 md:p-6">
+                <LoadingSkeleton variant="profile" />
+            </div>
+        );
+    }
 
     return (
-        <div className="space-y-6 p-3">
+        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <ProfileHeader onEdit={() => router.push("/hospital/dashboard/settings")} />
 
-            <ProfileHeader />
-            <HospitalOverview
-                user={user as User}
-                hospital={hospital as Hospital}
-            />
+            {user && hospital && (
+                <>
+                    <HospitalOverview user={user} hospital={hospital} />
 
-            <HospitalInfoCard
-                hospital={hospital as Hospital}
-            />
-
-            <div className="grid gap-6 lg:grid-cols-2">
-
-                <AddressCard
-                    hospital={hospital as Hospital}
-                />
-
-                <WorkingHoursCard
-                    hospital={hospital as Hospital}
-                />
-
-                <AccountInfoCard
-                    user={user as User}
-                />
-
-
-
-            </div>
-
-
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        <HospitalInfoCard hospital={hospital} />
+                        <AddressCard hospital={hospital} />
+                        <WorkingHoursCard hospital={hospital} />
+                        <AccountInfoCard user={user} />
+                    </div>
+                </>
+            )}
         </div>
     );
 }

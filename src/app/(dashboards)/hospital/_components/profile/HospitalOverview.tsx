@@ -87,7 +87,7 @@ export default function HospitalOverview({
 
                     </div>
 
-                    <div className="rounded-xl bg-background/40 p-5">
+                    <div className="rounded-xl border border-border bg-muted/40 p-4 min-w-[200px]">
 
                         <p className="text-sm text-muted-foreground">
                             Registration Number

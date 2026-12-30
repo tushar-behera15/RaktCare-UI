@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Building2, Droplet, Loader2, MapPin, Phone, RefreshCw, ShieldCheck } from "lucide-react";
+import { Building2, Clock, Droplet, Loader2, MapPin, Phone, RefreshCw, Send, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,16 +12,20 @@ interface HospitalStockTabProps {
     loading: boolean;
     groupedStock: GroupedHospitalStock[];
     selectedGroup: string;
+    isHospitalUser: boolean;
     onResetFilters: () => void;
     onSelectHospitalStock: (group: GroupedHospitalStock) => void;
+    onRequestBlood: (group: GroupedHospitalStock) => void;
 }
 
 export function HospitalStockTab({
     loading,
     groupedStock,
     selectedGroup,
+    isHospitalUser,
     onResetFilters,
     onSelectHospitalStock,
+    onRequestBlood,
 }: HospitalStockTabProps) {
     if (loading) {
         return (
@@ -42,7 +46,7 @@ export function HospitalStockTab({
                     <h3 className="text-lg font-bold">No Blood Stock Found</h3>
                     <p className="text-xs text-muted-foreground max-w-md">
                         No hospital stock matches{" "}
-                        {selectedGroup !== "ALL" ? `blood group "${selectedGroup}"` : "your current search terms"}.
+                        {selectedGroup !== "ALL" ? `blood group "${selectedGroup}"` : "your current filter criteria"}.
                     </p>
                     <Button variant="outline" size="sm" onClick={onResetFilters}>
                         <RefreshCw className="mr-2 h-3.5 w-3.5" /> Reset Filters
@@ -57,7 +61,7 @@ export function HospitalStockTab({
             {groupedStock.map((group, idx) => {
                 const hosp = group.hospital;
                 const hospName = hosp?.hospitalName || "Partner Hospital";
-                const address = [hosp?.address, hosp?.city, hosp?.state].filter(Boolean).join(", ");
+                const locationLabel = [hosp?.city, hosp?.state, hosp?.pincode].filter(Boolean).join(", ");
                 const phone = hosp?.emergencyContact || "Helpline Available";
                 const availableGroupCount = group.stocks.filter((s) => s.availableUnits > 0).length;
 
@@ -66,7 +70,7 @@ export function HospitalStockTab({
                         key={group.hospitalKey}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, delay: idx * 0.04 }}
+                        transition={{ duration: 0.25, delay: Math.min(idx * 0.04, 0.3) }}
                     >
                         <Card
                             onClick={() => onSelectHospitalStock(group)}
@@ -86,7 +90,7 @@ export function HospitalStockTab({
                                                 )}
                                             </div>
                                             <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                                                <MapPin className="h-3 w-3 shrink-0" /> {hosp?.city || "City Medical"}
+                                                <MapPin className="h-3 w-3 shrink-0" /> {locationLabel || "Medical District"}
                                             </p>
                                         </div>
                                     </div>
@@ -103,9 +107,9 @@ export function HospitalStockTab({
                                         <p className="text-lg font-black text-primary">{group.totalAvailableUnits} Units</p>
                                     </div>
                                     <div className="p-2 rounded bg-card border">
-                                        <p className="text-[10px] text-muted-foreground">Blood Groups</p>
+                                        <p className="text-[10px] text-muted-foreground">Stock Entries</p>
                                         <p className="text-sm font-bold text-foreground">
-                                            {availableGroupCount} / {group.stocks.length} Available
+                                            {availableGroupCount} / {group.stocks.length} Active
                                         </p>
                                     </div>
                                 </div>
@@ -121,16 +125,20 @@ export function HospitalStockTab({
                                                     : "bg-muted text-muted-foreground border-border"
                                             }`}
                                         >
-                                            {stock.bloodGroup}: {stock.availableUnits}
+                                            {stock.bloodGroup}
+                                            {stock.component && stock.component !== "Whole Blood" ? ` (${stock.component})` : ""}:{" "}
+                                            {stock.availableUnits}
                                         </Badge>
                                     ))}
                                 </div>
 
                                 <div className="space-y-1.5 text-xs text-muted-foreground">
-                                    <p className="flex items-start gap-1.5">
-                                        <Building2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                                        <span className="line-clamp-2">{address || "Hospital Blood Bank Unit"}</span>
-                                    </p>
+                                    {group.latestUpdatedAt && (
+                                        <p className="flex items-center gap-1.5">
+                                            <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
+                                            Updated: {new Date(group.latestUpdatedAt).toLocaleString()}
+                                        </p>
+                                    )}
                                     <p className="flex items-center gap-1.5 font-semibold text-foreground">
                                         <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
                                         Contact: {phone}
@@ -139,14 +147,25 @@ export function HospitalStockTab({
                             </CardContent>
 
                             <div className="px-5 pb-5 pt-0 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                                {hosp?.emergencyContact && (
+                                {isHospitalUser ? (
                                     <Button
                                         size="sm"
                                         className="flex-1 font-bold text-xs h-9"
-                                        onClick={() => (window.location.href = `tel:${hosp.emergencyContact}`)}
+                                        onClick={() => onRequestBlood(group)}
+                                        disabled={group.totalAvailableUnits === 0}
                                     >
-                                        <Phone className="mr-1.5 h-3.5 w-3.5" /> Call Hospital
+                                        <Send className="mr-1.5 h-3.5 w-3.5" /> Request Blood
                                     </Button>
+                                ) : (
+                                    hosp?.emergencyContact && (
+                                        <Button
+                                            size="sm"
+                                            className="flex-1 font-bold text-xs h-9"
+                                            onClick={() => (window.location.href = `tel:${hosp.emergencyContact}`)}
+                                        >
+                                            <Phone className="mr-1.5 h-3.5 w-3.5" /> Call Hospital
+                                        </Button>
+                                    )
                                 )}
                                 <Button
                                     variant="outline"
@@ -154,7 +173,7 @@ export function HospitalStockTab({
                                     onClick={() => onSelectHospitalStock(group)}
                                     className="text-xs h-9 flex-1"
                                 >
-                                    View Stock ({group.stocks.length})
+                                    View Details
                                 </Button>
                             </div>
                         </Card>
